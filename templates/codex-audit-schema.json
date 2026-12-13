@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodexDualChannelAuditResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "verdict",
+    "findings",
+    "applied_fixes",
+    "simplifications",
+    "cutting_room_commands",
+    "ready_for_render"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One-paragraph executive summary in Chinese of what Codex audited and changed."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fixed_and_recheck", "needs_human_decision"]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "severity",
+          "rule_id",
+          "time_sec",
+          "frame",
+          "issue",
+          "recommendation",
+          "resolved"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["error", "warn", "suggestion"] },
+          "rule_id": { "type": "string" },
+          "time_sec": { "type": "number" },
+          "frame": { "type": "integer" },
+          "issue": { "type": "string" },
+          "recommendation": { "type": "string" },
+          "resolved": { "type": "boolean" }
+        }
+      }
+    },
+    "applied_fixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "target", "before", "after", "reason"],
+        "properties": {
+          "file": { "type": "string" },
+          "target": { "type": "string" },
+          "before": { "type": "string" },
+          "after": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "simplifications": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Redundant effects, animations, or code simplified to raise perceived visual taste."
+    },
+    "cutting_room_commands": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional human-readable change suggestions for Renoise. No command is submitted by this script."
+    },
+    "ready_for_render": {
+      "type": "boolean"
+    }
+  }
+}

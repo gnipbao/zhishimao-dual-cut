@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "drop",
+              "protect",
+              "review"
+            ]
+          },
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "start",
+          "end",
+          "reason"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "decisions"
+  ]
+}

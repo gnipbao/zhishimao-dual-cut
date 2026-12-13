@@ -1,0 +1,96 @@
+{
+  "id": "pixel-studio",
+  "name": "知识猫 · 像素演播室",
+  "version": 4,
+  "width": 1080,
+  "height": 1440,
+  "fps": 30,
+  "theme": {
+    "paper": [
+      "#e5deee",
+      "#f2efe6",
+      "#f2e1d6"
+    ],
+    "studio": [
+      "#333654",
+      "#171320"
+    ],
+    "ink": "#211e2b",
+    "coral": "#ed765c",
+    "mint": "#38b599",
+    "accent": "#ffdc6a",
+    "white": "#ffffff",
+    "neon": [
+      "#52f1ff",
+      "#ff53cf",
+      "#ffc568"
+    ]
+  },
+  "settings": {
+    "presenter": "cat",
+    "sfx": true,
+    "captionY": 0.88,
+    "speed": 1,
+    "subtitles": true,
+    "brand": "知识猫",
+    "shutter": 0.42
+  },
+  "kinds": [
+    "monitor",
+    "host",
+    "chapter",
+    "timeline",
+    "code",
+    "stack",
+    "link",
+    "gallery",
+    "assemble",
+    "export",
+    "phone",
+    "screen",
+    "list",
+    "select",
+    "montage",
+    "compare",
+    "orbit",
+    "runway",
+    "source",
+    "quote",
+    "signoff",
+    "lesson",
+    "ring",
+    "reveal"
+  ],
+  "gestures": [
+    "meter",
+    "steps",
+    "flag",
+    "ask",
+    "typing",
+    "equalizer",
+    "strike",
+    "badges",
+    "notes",
+    "off"
+  ],
+  "actions": [
+    "rest",
+    "type",
+    "point",
+    "palm",
+    "both",
+    "thumb",
+    "wave"
+  ],
+  "lessons": {
+    "question": 5,
+    "tracks": 11,
+    "mapping": 12,
+    "snap": 5,
+    "retake": 5,
+    "seam": 12,
+    "rotation": 13,
+    "output": 5,
+    "checklist": 5
+  }
+}

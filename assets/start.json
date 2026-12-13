@@ -1,0 +1,60 @@
+{
+  "test": true,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 96,
+  "events": [
+    {
+      "kind": "type",
+      "start": 0,
+      "end": 41,
+      "text": "一秒钟",
+      "size": 0.21,
+      "y": 0.4
+    },
+    {
+      "kind": "metric",
+      "start": 24,
+      "hit": 42,
+      "end": 95,
+      "value": 24,
+      "unit": " fps",
+      "sourceNote": "项目帧率",
+      "size": 0.22,
+      "y": 0.62
+    },
+    {
+      "kind": "pulse",
+      "x": 0.5,
+      "y": 0.54,
+      "size": 0.397,
+      "start": 42,
+      "end": 65
+    }
+  ],
+  "captions": [
+    [
+      0,
+      41,
+      "让动作落到重音上"
+    ],
+    [
+      42,
+      96,
+      "每秒二十四帧"
+    ]
+  ],
+  "effects": [
+    {
+      "type": "tick",
+      "at": 0.1,
+      "db": -24
+    },
+    {
+      "type": "impact",
+      "at": 1.75,
+      "db": -17
+    }
+  ]
+}

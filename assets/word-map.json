@@ -1,0 +1,41 @@
+{
+  "fps": 30,
+  "clips": [
+    {
+      "id": "A1",
+      "src": "A",
+      "in": 90,
+      "out": 180,
+      "at": 0,
+      "rate": 1
+    },
+    {
+      "id": "A2",
+      "src": "A",
+      "in": 90,
+      "out": 180,
+      "at": 90,
+      "rate": 2
+    }
+  ],
+  "words": [
+    {
+      "src": "A",
+      "text": "关键词",
+      "in": 150,
+      "out": 166
+    },
+    {
+      "src": "A",
+      "text": "被删的词",
+      "in": 180,
+      "out": 190
+    }
+  ],
+  "motion": {
+    "frames": 12,
+    "lead": 0,
+    "threshold": 0.9,
+    "curve": "outCubic"
+  }
+}

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Motion · 3D 环绕卡片（知识猫黑白瑞士风）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141418;
+      font-family: "PingFang SC", "Noto Sans CJK SC", -apple-system, sans-serif;
+      color: #f5f3ee;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.06), transparent 58%),
+        linear-gradient(180deg, #1b1c24 0%, #111116 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-top {
+      position: absolute;
+      top: 28px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swiss-plus {
+      width: 16px;
+      height: 16px;
+      background: #d12b2b;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+      border-radius: 2px;
+    }
+    .hud-tag {
+      font-family: "JetBrains Mono", "SF Mono", monospace;
+      font-size: 12px;
+      color: #b7b6c2;
+    }
+    .hud-tag span { color: #d12b2b; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="hud-top">
+      <div class="brand">ZHI SHI MAO <span class="swiss-plus">+</span></div>
+      <div class="hud-tag">VIBE MOTION <span>//</span> 3D CYLINDRICAL ORBIT</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Deterministic 3D Orbiting Media Cards (Vibe Motion).
+     * - Supports frame-accurate headless capture via `window.renderAt(tSeconds)`.
+     * - Zero Blender dependency; works 100% offline via exact 3D cylindrical projection
+     *   with depth sorting + center presenter occlusion plane (monochrome Swiss-red palette).
+     * - Call `window.setCards([{ title, tag, metric, accent, imageUrl }])` to bind real clips/stills.
+     */
+    const DEFAULT_CARDS = [
+      { title: "01 TIMELINE.PY", tag: "TOKENS", metric: "30 FPS", accent: "#D12B2B" },
+      { title: "02 CUTTING ROOM", tag: "RENOISE", metric: "V3 EDIT", accent: "#F5F3EE" },
+      { title: "03 NINE-HAT 90%", tag: "TIMING", metric: "-2F LEAD", accent: "#D12B2B" },
+      { title: "04 LOCAL QC", tag: "GEMINI 4", metric: "-14 LUFS", accent: "#F5F3EE" },
+      { title: "05 CODEX AUDIT", tag: "GPT-6.3", metric: "0 ERROR", accent: "#D12B2B" },
+      { title: "06 PIXEL CAT", tag: "STUDIO", metric: "3:4 HD", accent: "#F5F3EE" },
+      { title: "07 AUDIO DUCK", tag: "MIXING", metric: "-20 dB", accent: "#D12B2B" },
+      { title: "08 VIBE 3D", tag: "THREE.JS", metric: "NO BLENDER", accent: "#F5F3EE" },
+    ];
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const state = {
+      cards: DEFAULT_CARDS.slice(),
+      images: new Map(),
+      presenterImage: null,
+      showWireframe: true,
+      speed: 0.58,
+      radiusRatio: 0.34,
+      tilt: 0.16,
+    };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 1080;
+      const h = canvas.clientHeight || 1440;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", () => {
+      resize();
+      window.renderAt(lastT);
+    });
+
+    function drawBackgroundGrid(w, h, t) {
+      ctx.clearRect(0, 0, w, h);
+      const step = Math.round(Math.min(w, h) / 16);
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 243, 238, 0.045)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Dashed cylindrical guide ring (inspired by reference preview wireframe)
+      if (state.showWireframe) {
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const rx = Math.min(w, h) * state.radiusRatio;
+        const ry = rx * 0.28;
+        ctx.strokeStyle = "rgba(245, 243, 238, 0.16)";
+        ctx.setLineDash([6, 8]);
+        ctx.lineDashOffset = -t * 28;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCenterPresenter(w, h, t) {
+      const cx = w * 0.5;
+      const cy = h * 0.53;
+      const size = Math.min(w, h) * 0.27;
+      ctx.save();
+
+      if (state.presenterImage && state.presenterImage.complete) {
+        const img = state.presenterImage;
+        const aspect = img.width / (img.height || 1);
+        const dh = size * 1.45;
+        const dw = dh * aspect;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+      } else {
+        // Minimal monochrome voxel cat silhouette placeholder (center occlusion core)
+        const bob = Math.sin(t * 2.4) * 3.5;
+        ctx.translate(cx, cy + bob);
+
+        // Soft studio halo
+        const grad = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.9);
+        grad.addColorStop(0, "rgba(209, 43, 43, 0.16)");
+        grad.addColorStop(1, "rgba(20, 20, 24, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Turtleneck torso
+        ctx.fillStyle = "#1a1b22";
+        ctx.fillRect(-size * 0.34, size * 0.24, size * 0.68, size * 0.52);
+        ctx.strokeStyle = "#343644";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-size * 0.34, size * 0.24, size * 0.68, size * 0.52);
+
+        // Monochrome voxel head + ears
+        ctx.fillStyle = "#747681";
+        ctx.fillRect(-size * 0.36, -size * 0.34, size * 0.72, size * 0.58);
+        ctx.fillRect(-size * 0.34, -size * 0.52, size * 0.18, size * 0.2);
+        ctx.fillRect(size * 0.16, -size * 0.52, size * 0.18, size * 0.2);
+
+        // White muzzle blaze
+        ctx.fillStyle = "#f5f3ee";
+        ctx.fillRect(-size * 0.18, -size * 0.04, size * 0.36, size * 0.28);
+
+        // Round black sunglasses with animated glint
+        const glintOffset = Math.sin(t * 1.8) * 3;
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = "#09090d";
+          ctx.beginPath();
+          ctx.arc(s * size * 0.16, -size * 0.08, size * 0.125, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#d9d8de";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.7)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(s * size * 0.16, -size * 0.08, size * 0.085, -2.5 + glintOffset * 0.05, -1.8 + glintOffset * 0.05);
+          ctx.stroke();
+        }
+        // Bridge
+        ctx.strokeStyle = "#d9d8de";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.035, -size * 0.08);
+        ctx.lineTo(size * 0.035, -size * 0.08);
+        ctx.stroke();
+
+        // Swiss red badge on chest
+        ctx.fillStyle = "#d12b2b";
+        ctx.fillRect(size * 0.15, size * 0.36, size * 0.09, size * 0.09);
+      }
+      ctx.restore();
+    }
+
+    function drawCard(card, proj, w, h) {
+      const { sx, sy, scale, depthNorm, yaw } = proj;
+      const baseW = Math.min(w, h) * 0.24;
+      const baseH = baseW * 0.62;
+      const cw = baseW * scale;
+      const ch = baseH * scale;
+      const foreshorten = Math.max(0.28, Math.abs(Math.cos(yaw * 0.7)));
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(foreshorten, 1);
+      ctx.globalAlpha = 0.35 + depthNorm * 0.65;
+
+      // Shadow & crisp Swiss frame
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 18 * scale;
+      ctx.shadowOffsetY = 8 * scale;
+
+      ctx.fillStyle = "#1b1c24";
+      ctx.beginPath();
+      ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 8 * scale);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = depthNorm > 0.65 ? (card.accent || "#D12B2B") : "rgba(245,243,238,0.28)";
+      ctx.lineWidth = Math.max(1.2, 2.2 * scale);
+      ctx.stroke();
+
+      const img = card.imageUrl ? state.images.get(card.imageUrl) : null;
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(-cw / 2 + 2, -ch / 2 + 2, cw - 4, ch - 4, 6 * scale);
+        ctx.clip();
+        ctx.drawImage(img, -cw / 2 + 2, -ch / 2 + 2, cw - 4, ch - 4);
+        ctx.restore();
+      } else {
+        // Crisp procedural tech-card UI
+        ctx.fillStyle = card.accent || "#D12B2B";
+        ctx.fillRect(-cw / 2 + 12 * scale, -ch / 2 + 12 * scale, 22 * scale, 4 * scale);
+
+        ctx.fillStyle = "#9c9ba8";
+        ctx.font = `700 ${Math.max(8, 10 * scale)}px "JetBrains Mono", monospace`;
+        ctx.fillText(card.tag || "CLIP", -cw / 2 + 12 * scale, -ch / 2 + 30 * scale);
+
+        ctx.fillStyle = "#f5f3ee";
+        ctx.font = `700 ${Math.max(10, 14 * scale)}px "PingFang SC", sans-serif`;
+        ctx.fillText(card.title || "CARD", -cw / 2 + 12 * scale, 4 * scale);
+
+        // Mini waveform / bar visual
+        const barCount = 12;
+        const barW = (cw - 28 * scale) / barCount;
+        for (let b = 0; b < barCount; b++) {
+          const bh = (6 + ((b * 17 + (card.title || "").length * 7) % 16)) * scale;
+          ctx.fillStyle = b % 4 === 0 ? "#D12B2B" : "rgba(245,243,238,0.25)";
+          ctx.fillRect(-cw / 2 + 12 * scale + b * barW, ch / 2 - 14 * scale - bh, barW * 0.65, bh);
+        }
+
+        ctx.fillStyle = "#d12b2b";
+        ctx.font = `700 ${Math.max(9, 11 * scale)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = "right";
+        ctx.fillText(card.metric || "30 FPS", cw / 2 - 12 * scale, -ch / 2 + 30 * scale);
+      }
+
+      ctx.restore();
+    }
+
+    let lastT = 0;
+
+    window.renderAt = function renderAt(tSeconds) {
+      lastT = Number(tSeconds) || 0;
+      const w = canvas.clientWidth || 1080;
+      const h = canvas.clientHeight || 1440;
+      drawBackgroundGrid(w, h, lastT);
+
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const radius = Math.min(w, h) * state.radiusRatio;
+      const fov = Math.min(w, h) * 1.15;
+      const n = state.cards.length;
+
+      const projected = state.cards.map((card, i) => {
+        const theta = (i / n) * Math.PI * 2 + lastT * state.speed;
+        const x3 = Math.sin(theta) * radius;
+        const z3 = Math.cos(theta) * radius;
+        const y3 = Math.sin(theta * 2 + lastT * 0.9) * (radius * 0.16) + z3 * state.tilt;
+        const scale = fov / (fov - z3);
+        const depthNorm = (z3 + radius) / (2 * radius); // 0 = back, 1 = front
+        return {
+          card,
+          z3,
+          sx: cx + x3 * scale,
+          sy: cy + y3 * scale,
+          scale,
+          depthNorm,
+          yaw: theta,
+        };
+      });
+
+      // Painter's algorithm: back cards -> center presenter -> front cards (true depth occlusion!)
+      const backCards = projected.filter((p) => p.z3 < 0).sort((a, b) => a.z3 - b.z3);
+      const frontCards = projected.filter((p) => p.z3 >= 0).sort((a, b) => a.z3 - b.z3);
+
+      for (const p of backCards) drawCard(p.card, p, w, h);
+      drawCenterPresenter(w, h, lastT);
+      for (const p of frontCards) drawCard(p.card, p, w, h);
+    };
+
+    window.setCards = function setCards(cardList) {
+      state.cards = Array.isArray(cardList) && cardList.length ? cardList : DEFAULT_CARDS.slice();
+      for (const c of state.cards) {
+        if (c.imageUrl && !state.images.has(c.imageUrl)) {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => window.renderAt(lastT);
+          img.src = c.imageUrl;
+          state.images.set(c.imageUrl, img);
+        }
+      }
+      window.renderAt(lastT);
+    };
+
+    window.setPresenter = function setPresenter(imageUrl) {
+      if (!imageUrl) {
+        state.presenterImage = null;
+        window.renderAt(lastT);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        state.presenterImage = img;
+        window.renderAt(lastT);
+      };
+      img.src = imageUrl;
+    };
+
+    resize();
+    window.renderAt(0);
+
+    // Interactive autoplay when previewed directly in browser (?autoplay=1 or no headless lock)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("deterministic") !== "1") {
+      const startMs = performance.now();
+      function tick(now) {
+        window.renderAt((now - startMs) / 1000);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>

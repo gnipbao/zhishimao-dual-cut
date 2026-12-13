@@ -1,0 +1,4 @@
+interface:
+  display_name: "知识猫双工剪辑"
+  short_description: "剪辑真人口播与人物故事，匹配同框资料、实拍短片和字幕，支持知识猫动效及复检"
+  default_prompt: "请用 $zhishimao-dual-cut 重剪这条口播，对照参考片安排素材和声音，交付成片、字幕和可返修工程。"

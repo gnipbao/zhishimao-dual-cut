@@ -1,0 +1,90 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "revise",
+        "needs_review"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "integer"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "frame",
+          "issue",
+          "recommendation"
+        ]
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "action",
+              "pan",
+              "hand",
+              "muteSfx",
+              "hit",
+              "revealAt",
+              "scale",
+              "grade",
+              "replacesCaption",
+              "outline",
+              "backdrop"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "field",
+          "value",
+          "reason"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "verdict",
+    "findings",
+    "changes"
+  ]
+}

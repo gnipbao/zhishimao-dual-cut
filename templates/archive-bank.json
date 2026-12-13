@@ -1,0 +1,31 @@
+{
+  "title": "从排练厅到首演",
+  "assets": {
+    "group": {
+      "file": "合照.jpg",
+      "kind": "photo",
+      "role": "couple",
+      "source": "排练日合照",
+      "rights": "项目自有，仅限本片",
+      "terms": ["第一次合奏", "两人一起"],
+      "move": [1.01, 1.06],
+      "anchor": [0.5, 0.22]
+    },
+    "stage": {
+      "file": "首演.mp4",
+      "kind": "video",
+      "role": "performance",
+      "source": "现场机位 B",
+      "rights": "项目自有，仅限本片",
+      "terms": ["第一次登台", "首演"],
+      "layout": "split",
+      "captionY": 1080,
+      "enter": 5,
+      "exit": 5
+    }
+  },
+  "placements": [
+    { "cue": 1, "asset": "group", "cues": 1 },
+    { "cue": 3, "asset": "stage", "in": 0, "cues": 1 }
+  ]
+}

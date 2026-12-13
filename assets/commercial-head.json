@@ -1,0 +1,98 @@
+{
+  "id": "commercial-head",
+  "name": "商业真人口播 · 高级网感引擎",
+  "version": 1,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "theme": {
+    "paper": [
+      "#e8eaef",
+      "#f2f3f6",
+      "#e2e5ec"
+    ],
+    "studio": [
+      "#181a24",
+      "#0b0c12"
+    ],
+    "ink": "#18181f",
+    "coral": "#d92d20",
+    "mint": "#38bdf8",
+    "accent": "#ffd43b",
+    "white": "#ffffff",
+    "neon": [
+      "#ffd43b",
+      "#d92d20",
+      "#38bdf8"
+    ]
+  },
+  "settings": {
+    "presenter": "source",
+    "sfx": true,
+    "captionY": 0.735,
+    "splitCaptionY": 0.505,
+    "fontSize": 56,
+    "speed": 1,
+    "subtitles": true,
+    "stripPunctuation": true,
+    "brand": "",
+    "shutter": 0.35,
+    "vocalPolish": true,
+    "lufs": -14
+  },
+  "kinds": [
+    "cam",
+    "behind_hero",
+    "person_front",
+    "cutout_stage",
+    "split",
+    "pip_focus",
+    "pip_stack",
+    "broll_blur",
+    "dual_stat",
+    "staircase",
+    "collage",
+    "orbit",
+    "reveal",
+    "compare",
+    "signoff"
+  ],
+  "backdrops": [
+    "source_blur_dark",
+    "broll_blur_echo",
+    "pure_black",
+    "cool_paper_grey"
+  ],
+  "grades": [
+    "natural",
+    "warm_bright",
+    "cool_moody",
+    "bw_vintage",
+    "film_green"
+  ],
+  "slots": [
+    "broll",
+    "bullets",
+    "icons",
+    "board",
+    "tilt3d"
+  ],
+  "pipShapes": [
+    "circle_glow",
+    "circle_dashed",
+    "circle_ring",
+    "square_white"
+  ],
+  "outlines": [
+    "solid",
+    "dashed",
+    "none"
+  ],
+  "accents": [
+    "gold",
+    "crimson",
+    "white",
+    "cyan",
+    "green"
+  ]
+}

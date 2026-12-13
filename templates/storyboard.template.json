@@ -1,0 +1,165 @@
+{
+  "project": "article-template",
+  "title": "Gemini 4 × Codex 双工剪辑示意",
+  "aspect": "3:4",
+  "width": 1080,
+  "height": 1440,
+  "fps": 30,
+  "duration_sec": 30.0,
+  "presenter": "pixel_cat_monochrome",
+  "style": {
+    "fonts": [
+      "PingFang SC",
+      "JetBrains Mono"
+    ],
+    "accent_colors": [
+      "#D12B2B"
+    ],
+    "background": "#141418",
+    "caption_y": 0.86,
+    "max_dead_zone_sec": 8.0
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "bgm_duck_db": -20.0,
+    "sfx_db": -15.0,
+    "room_tone_in_pauses": true
+  },
+  "cuts": [
+    {
+      "id": "cut_01",
+      "source_id": "main",
+      "source_start": 0.0,
+      "source_end": 12.0,
+      "edit_start": 0.0,
+      "edit_end": 12.0,
+      "note": "开场钩子 + 代码时间线原理（原速保留）"
+    },
+    {
+      "id": "cut_02",
+      "source_id": "main",
+      "source_start": 14.2,
+      "source_end": 32.2,
+      "edit_start": 12.0,
+      "edit_end": 30.0,
+      "note": "删除 12.0-14.2s 找词口误，切点位于 12.0s"
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "start": 0.0,
+      "end": 4.2,
+      "kind": "monitor_3d",
+      "hook_type": "debunk",
+      "text": "为什么 AI 剪的口播总显得廉价？",
+      "hit_word": "廉价",
+      "hit_frame": 78,
+      "lead_frames": 2,
+      "suspense": false,
+      "zoom": false,
+      "fullscreen_text": true,
+      "sfx": "strike",
+      "gesture": "none",
+      "caption": "同样用 AI 剪口播，为什么你的总显得廉价？",
+      "note": "3D 显示器俯转飞散，红线划除杂乱花字"
+    },
+    {
+      "id": "shot_02",
+      "start": 4.2,
+      "end": 10.0,
+      "kind": "host",
+      "text": "1 分钟讲透代码驱动与双工审片",
+      "hit_word": "1 分钟",
+      "hit_frame": 162,
+      "lead_frames": 2,
+      "suspense": false,
+      "zoom": true,
+      "fullscreen_text": false,
+      "sfx": "pop",
+      "gesture": "point",
+      "caption": "今天用 1 分钟讲透代码驱动与双工审片",
+      "note": "黑白像素知识猫比 1 亮相，墨镜反光"
+    },
+    {
+      "id": "shot_03",
+      "start": 10.0,
+      "end": 12.0,
+      "kind": "host",
+      "intentional_whitespace": true,
+      "text": "",
+      "hit_word": "",
+      "hit_frame": 300,
+      "lead_frames": 0,
+      "suspense": false,
+      "zoom": false,
+      "fullscreen_text": false,
+      "sfx": "",
+      "gesture": "rest",
+      "caption": "先别急着堆特效，听完这一句",
+      "note": "平稳过渡留白，不跨 12.0s 切点推近"
+    },
+    {
+      "id": "shot_04",
+      "start": 12.0,
+      "end": 18.0,
+      "kind": "timeline_link",
+      "text": "时间线与代码",
+      "items": [
+        "字幕轨",
+        "口播主轨",
+        "3D 特效层",
+        "BGM 闪避轨"
+      ],
+      "hit_word": "参数",
+      "hit_frame": 420,
+      "lead_frames": 2,
+      "suspense": false,
+      "zoom": false,
+      "fullscreen_text": false,
+      "sfx": "click",
+      "gesture": "typing",
+      "caption": "每个片段都有可编辑的参数",
+      "note": "切点由代码时间线连线自然承接"
+    },
+    {
+      "id": "shot_05",
+      "start": 18.0,
+      "end": 23.5,
+      "kind": "number_roll",
+      "value": 90,
+      "unit": "%",
+      "sourceNote": "九帽动效 hat9-motion 缓动落字规范",
+      "text": "动作提前 2 帧，在缓动 90% 处精准落字",
+      "hit_word": "90%",
+      "hit_frame": 605,
+      "lead_frames": 0,
+      "suspense": true,
+      "zoom": false,
+      "fullscreen_text": false,
+      "sfx": "impact",
+      "gesture": "thumb",
+      "caption": "位移达到 90%",
+      "note": "悬念数值零抢跑揭晓",
+      "question": "普通强调，位移参考值"
+    },
+    {
+      "id": "shot_06",
+      "start": 23.5,
+      "end": 30.0,
+      "kind": "orbit_3d",
+      "text": "Three.js 免 Blender 3D 环绕卡片",
+      "hit_word": "Three.js",
+      "hit_frame": 756,
+      "lead_frames": 2,
+      "suspense": false,
+      "zoom": false,
+      "fullscreen_text": false,
+      "sfx": "whoosh",
+      "gesture": "both",
+      "caption": "用 Three.js 让卡片跟着帧号转动",
+      "note": "内置知识猫环绕。传真人视频时提供同步蒙版和卡片。"
+    }
+  ]
+}
